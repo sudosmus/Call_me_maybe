@@ -1,0 +1,27 @@
+# Sanal ortamlar
+.venv/
+venv/
+env/
+
+# Python önbellek ve derleme dosyaları
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Test ve Linter önbellekleri
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Proje kuralı gereği repoya eklenmemesi gerekenler
+data/output/
+output/
+*.zip
+
+# Sistem ve IDE dosyaları
+.DS_Store
+.vscode/
+.idea/
