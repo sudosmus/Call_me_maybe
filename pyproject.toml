@@ -7,6 +7,8 @@ dependencies = [
     "torch>=2.0.0",
     "transformers>=4.40.0",
     "huggingface-hub>=0.20.0",
+    "numpy>=2.2.6",
+    "pydantic>=2.14.4",
 ]
 
 [build-system]
@@ -15,3 +17,10 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["llm_sdk"]
+
+[dependency-groups]
+dev = [
+    "flake8>=7.4.1",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+]
