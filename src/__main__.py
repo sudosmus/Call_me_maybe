@@ -2,7 +2,7 @@
 
 import argparse
 from src.parser import load_functions, load_prompts
-
+import sys
 
 def parse_args() -> argparse.Namespace:
     """Read the command line argument."""
@@ -26,8 +26,12 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     """Run the program"""
     args = parse_args()
-    functions = load_functions(args.functions_definition)
-    prompts = load_prompts(args.input)
+    try:
+        functions = load_functions(args.functions_definition)
+        prompts = load_prompts(args.input)
+    except ValueError as error:
+        print(f"Error: {error}", file=sys.stderr)
+        sys.exit(1)
     print(len(functions), len(prompts))
 
 
