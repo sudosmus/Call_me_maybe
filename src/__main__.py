@@ -3,6 +3,9 @@
 import argparse
 from src.parser import load_functions, load_prompts
 import sys
+from llm_sdk import Small_LLM_Model
+from src.decoder import choose_function
+
 
 def parse_args() -> argparse.Namespace:
     """Read the command line argument."""
@@ -32,7 +35,10 @@ def main() -> None:
     except ValueError as error:
         print(f"Error: {error}", file=sys.stderr)
         sys.exit(1)
-    print(len(functions), len(prompts))
+    model = Small_LLM_Model()
+    for item in prompts:
+        name = choose_function(model, functions, item)
+        print(item.prompt, "->", name)
 
 
 if __name__ == "__main__":
