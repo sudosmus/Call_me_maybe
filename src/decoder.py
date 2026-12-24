@@ -60,3 +60,48 @@ def choose_function(
         written.append(pick)
 
     return model.decode(written)
+
+def get_allowed_numbers(
+    number_tokens: dict[int, str], written: str
+) -> list[int]:
+    """Return the token ids that keep the text a valid number"""
+    allowed = []
+    for number, text in number_tokens.items():
+        if can_be_number(written + text):
+            allowed.append(number)
+    return allowed
+
+def generate_number(
+    model: Small_LLM_Model, ids: list[int], number_tokens: dict[int, str]
+) -> float:
+    """Let the model write a number and return it"""
+    stops = [
+        model.encode(",").tolist()[0][0],
+        model.encode("}").tolist()[0][0],
+    ]
+    written = ""
+    while True:
+        logits = model.get_logits_from_input_ids(ids)
+        allowed = get_allowed_numbers(number_tokens, written)
+        if written != "" and written[-1] in "0123456789":
+            allowed += stops
+        pick = pick_token(logits, allowed)
+        if pick in stops:
+            return float(written)
+        ids.append(pick)
+        written += number_tokens[pick]
+
+def fill_parameters(
+    model: Small_LLM_Model,
+    function: FunctionDefinition,
+    ids: list[int],
+    number_tokens: dict[int, str],
+) -> dict[str, float]:
+    """Let the model fill every parameter of the function"""
+    parameters = {}
+    seperator = "{"
+    for name, spec in function.parameters.items():
+        ids += model.encode(f'{seperator}"{name}": ').tolist()[0]
+        parameters[name] = generate_number(model, ids, number_tokens)
+        seperator = ", "
+    return parameters
