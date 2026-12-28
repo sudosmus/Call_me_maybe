@@ -104,6 +104,9 @@ def generate_string(
     for _ in range(MAX_STRING_TOKENS):
         logits = model.get_logits_from_input_ids(ids)
         pick = pick_token(logits, string_tokens)
+        if written[-10:] == [pick] * 10:
+            del written[-9:]
+            break
         print(model.decode([pick]), end="", flush=True)
         ids.append(pick)
         if pick == quote:
