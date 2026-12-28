@@ -4,6 +4,9 @@ from llm_sdk import Small_LLM_Model
 from src.models import FunctionDefinition
 from src.prompt import build_prompt
 
+MAX_STRING_TOKENS = 100
+
+
 def get_allowed(names: list[list[int]], written: list[int]) -> list[int]:
     """Return the token ids that can come next"""
     allowed = []
@@ -91,18 +94,40 @@ def generate_number(
         ids.append(pick)
         written += number_tokens[pick]
 
+
+def generate_string(
+    model: Small_LLM_Model, ids: list[int], string_tokens: list[int]
+) -> str:
+    """Let the model write a string and return it"""
+    quote = model.encode('"').tolist()[0][0]
+    written: list[int] = []
+    for _ in range(MAX_STRING_TOKENS):
+        logits = model.get_logits_from_input_ids(ids)
+        pick = pick_token(logits, string_tokens)
+        print(model.decode([pick]), end="", flush=True)
+        ids.append(pick)
+        if pick == quote:
+            return model.decode(written)
+        written.append(pick)
+
+
 def fill_parameters(
     model: Small_LLM_Model,
     function: FunctionDefinition,
     ids: list[int],
     number_tokens: dict[int, str],
-) -> dict[str, float]:
+    string_tokens: list[int]
+) -> dict[str, float | str]:
     """Let the model fill every parameter of the function"""
-    parameters = {}
+    parameters: dict[str, float | str] = {}
     seperator = "{"
     for name, spec in function.parameters.items():
+        start = f'{seperator}"{name}": '
         ids += model.encode(f'{seperator}"{name}": ').tolist()[0]
         if spec.type == "number":
             parameters[name] = generate_number(model, ids, number_tokens)
+        if spec.type == "string":
+            ids += model.encode(start + '"').tolist()[0]
+            parameters[name] = generate_string(model, ids, string_tokens)
         seperator = ", "
     return parameters

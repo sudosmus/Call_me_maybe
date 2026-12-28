@@ -5,7 +5,7 @@ from src.parser import load_functions, load_prompts
 import sys
 from llm_sdk import Small_LLM_Model
 from src.decoder import choose_function, fill_parameters
-from src.vocab import load_number_tokens
+from src.vocab import load_number_tokens, load_string_tokens
 from src.prompt import build_prompt
 
 
@@ -39,6 +39,7 @@ def main() -> None:
         sys.exit(1)
     model = Small_LLM_Model()
     number_tokens = load_number_tokens(model)
+    string_tokens = load_string_tokens(model)
     for item in prompts:
         name = choose_function(model, functions, item.prompt)
         text = build_prompt(functions, item.prompt) + name + '"\nParameters: '
@@ -46,7 +47,7 @@ def main() -> None:
         for function in functions:
             if function.name == name:
                 parameters = fill_parameters(
-                    model, function, ids, number_tokens
+                    model, function, ids, number_tokens, string_tokens
                 )
                 print(name, parameters)
 
