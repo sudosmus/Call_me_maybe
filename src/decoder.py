@@ -109,7 +109,8 @@ def generate_string(
         if pick == quote:
             return model.decode(written)
         written.append(pick)
-
+    ids.append(quote)
+    return model.decode(written)
 
 def fill_parameters(
     model: Small_LLM_Model,

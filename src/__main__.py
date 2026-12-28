@@ -6,7 +6,7 @@ import sys
 from llm_sdk import Small_LLM_Model
 from src.decoder import choose_function, fill_parameters
 from src.vocab import load_number_tokens, load_string_tokens
-from src.prompt import build_prompt
+from src.prompt import build_prompt, build_parameters_prompt
 
 
 def parse_args() -> argparse.Namespace:
@@ -42,10 +42,10 @@ def main() -> None:
     string_tokens = load_string_tokens(model)
     for item in prompts:
         name = choose_function(model, functions, item.prompt)
-        text = build_prompt(functions, item.prompt) + name + '"\nParameters: '
-        ids = model.encode(text).tolist()[0]
         for function in functions:
             if function.name == name:
+                text = build_parameters_prompt(function, item.prompt)
+                ids = model.encode(text).tolist()[0]
                 parameters = fill_parameters(
                     model, function, ids, number_tokens, string_tokens
                 )
