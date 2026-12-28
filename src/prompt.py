@@ -11,7 +11,10 @@ def build_prompt(functions: list[FunctionDefinition], request: str) -> str:
 
 def build_parameters_prompt(function: FunctionDefinition, request: str) -> str:
     """Return the prompt asking for the parameter values"""
-    text = "Extraxt the parameters from the request\n\n"
+    text = "Extract the parameters from the request.\n\n"
+    text += "fn_find_words: Find the words that match a pattern.\n"
+    text += "Request: Find words starting with b in 'big red bus'\n"
+    text += 'Parameters: {"text": "big red bus", "pattern": "b[a-z]*"}\n\n'
     text += f"{function.name}: {function.description}\n"
     text += f"Request: {request}\nParameters: "
     return text
