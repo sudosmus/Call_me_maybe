@@ -102,6 +102,7 @@ def fill_parameters(
     seperator = "{"
     for name, spec in function.parameters.items():
         ids += model.encode(f'{seperator}"{name}": ').tolist()[0]
-        parameters[name] = generate_number(model, ids, number_tokens)
+        if spec.type == "number":
+            parameters[name] = generate_number(model, ids, number_tokens)
         seperator = ", "
     return parameters
