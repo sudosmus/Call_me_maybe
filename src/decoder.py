@@ -96,14 +96,22 @@ def generate_number(
 
 
 def generate_string(
-    model: Small_LLM_Model, ids: list[int], string_tokens: list[int]
+    model: Small_LLM_Model, ids: list[int], string_tokens: dict[int, str]
 ) -> str:
     """Let the model write a string and return it"""
     quote = model.encode('"').tolist()[0][0]
     written: list[int] = []
+    allowed = list(string_tokens)
+    first = []
+    for number, text in string_tokens.items():
+        if not text.startswith("Ġ"):
+            first.append(number)
     for _ in range(MAX_STRING_TOKENS):
         logits = model.get_logits_from_input_ids(ids)
-        pick = pick_token(logits, string_tokens)
+        if written == []:
+            pick = pick_token(logits, first)
+        else:
+            pick = pick_token(logits, allowed)
         if written[-10:] == [pick] * 10:
             del written[-9:]
             break
@@ -119,7 +127,7 @@ def fill_parameters(
     function: FunctionDefinition,
     ids: list[int],
     number_tokens: dict[int, str],
-    string_tokens: list[int]
+    string_tokens: dict[int, str]
 ) -> dict[str, float | str]:
     """Let the model fill every parameter of the function"""
     parameters: dict[str, float | str] = {}

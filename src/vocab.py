@@ -16,16 +16,16 @@ def load_number_tokens(model: Small_LLM_Model) -> dict[int, str]:
     return number_tokens
 
 
-def load_string_tokens(model: Small_LLM_Model) -> list[int]:
+def load_string_tokens(model: Small_LLM_Model) -> dict[int, str]:
     """Return the tokens that can be part of a string"""
     path = model.get_path_to_vocab_file()
     with open(path, encoding="utf-8") as file:
         vocab = json.load(file)
-    string_tokens = []
+    string_tokens = {}
     for text, number in vocab.items():
         if text == '"':
-            string_tokens.append(number)
+            string_tokens[number] = text
         elif '"' not in text and "\\" not in text and "Ċ" not in text:
-            string_tokens.append(number)
+            string_tokens[number] = text
     return string_tokens
          
