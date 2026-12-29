@@ -11,7 +11,7 @@ def load_number_tokens(model: Small_LLM_Model) -> dict[int, str]:
         vocab = json.load(file)
     number_tokens = {}
     for text, number in vocab.items():
-        if all(char in ".-0123456789" for char in text):
+        if all(char in "Ġ.-0123456789" for char in text):
             number_tokens[number] = text
     return number_tokens
 

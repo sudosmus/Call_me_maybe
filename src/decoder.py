@@ -37,6 +37,8 @@ def can_be_number(text:str) -> bool:
     for char in text:
         if char not in ".0123456789":
             return False
+    if text.startswith("Ġ"):
+        text = text[1:]
     return True
 
 
@@ -91,10 +93,10 @@ def generate_number(
             allowed += stops
         pick = pick_token(logits, allowed)
         if pick in stops:
-            return float(written)
+            return float(written.replace("Ġ", ""))
         ids.append(pick)
         written += number_tokens[pick]
-    return float(written)
+    return float(written.replace("Ġ", ""))
 
 def generate_string(
     model: Small_LLM_Model, ids: list[int], string_tokens: dict[int, str]
@@ -142,14 +144,14 @@ def fill_parameters(
     ids: list[int],
     number_tokens: dict[int, str],
     string_tokens: dict[int, str]
-) -> dict[str, float | str]:
+) -> dict[str, float | str | bool]:
     """Let the model fill every parameter of the function"""
-    parameters: dict[str, float | str] = {}
+    parameters: dict[str, float | str | bool] = {}
     seperator = "{"
     for name, spec in function.parameters.items():
         start = f'{seperator}"{name}": '
         if spec.type == "number":
-            ids += model.encode(start).tolist()[0]
+            ids += model.encode(start.rstrip()).tolist()[0]
             parameters[name] = generate_number(model, ids, number_tokens)
         elif spec.type == "string":
             ids += model.encode(start + '"').tolist()[0]
