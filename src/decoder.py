@@ -98,6 +98,18 @@ def generate_number(
         written += number_tokens[pick]
     return float(written.replace("Ġ", ""))
 
+
+def generate_integer(
+    model: Small_LLM_Model, ids: list[int], number_tokens: dict[int, str]
+) -> int:
+    """Let the model write a whole number and return it"""
+    integer_tokens = {}
+    for number, text in number_tokens.items():
+        if "." not in text:
+            integer_tokens[number] = text
+    return int(generate_number(model, ids, integer_tokens))
+
+
 def generate_string(
     model: Small_LLM_Model, ids: list[int], string_tokens: dict[int, str]
 ) -> str:
@@ -144,9 +156,9 @@ def fill_parameters(
     ids: list[int],
     number_tokens: dict[int, str],
     string_tokens: dict[int, str]
-) -> dict[str, float | str | bool]:
+) -> dict[str, float | str | bool | int]:
     """Let the model fill every parameter of the function"""
-    parameters: dict[str, float | str | bool] = {}
+    parameters: dict[str, float | str | bool | int] = {}
     seperator = "{"
     for name, spec in function.parameters.items():
         start = f'{seperator}"{name}": '
@@ -159,5 +171,8 @@ def fill_parameters(
         elif spec.type == "boolean":
             ids += model.encode(start).tolist()[0]
             parameters[name] = generate_boolean(model, ids)
+        elif spec.type == "integer":
+            ids += model.encode(start).tolist()[0]
+            parameters[name] = generate_integer(model, ids, number_tokens)
         seperator = ", "
     return parameters
