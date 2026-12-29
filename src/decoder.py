@@ -5,6 +5,7 @@ from src.models import FunctionDefinition
 from src.prompt import build_prompt
 
 MAX_STRING_TOKENS = 100
+MAX_NUMBER_TOKENS = 30
 
 
 def get_allowed(names: list[list[int]], written: list[int]) -> list[int]:
@@ -83,7 +84,7 @@ def generate_number(
         model.encode("}").tolist()[0][0],
     ]
     written = ""
-    while True:
+    for _ in range(MAX_NUMBER_TOKENS):
         logits = model.get_logits_from_input_ids(ids)
         allowed = get_allowed_numbers(number_tokens, written)
         if written != "" and written[-1] in "0123456789":
@@ -93,7 +94,7 @@ def generate_number(
             return float(written)
         ids.append(pick)
         written += number_tokens[pick]
-
+    return float(written)
 
 def generate_string(
     model: Small_LLM_Model, ids: list[int], string_tokens: dict[int, str]
@@ -122,6 +123,19 @@ def generate_string(
     ids.append(quote)
     return model.decode(written).replace("\\\\", "\\")
 
+def generate_boolean(model: Small_LLM_Model, ids: list[int]) -> bool:
+    """Let the model choose between true and false"""
+    true_ids = model.encode("true").tolist()[0]
+    false_ids = model.encode("false").tolist()[0]
+    logits = model.get_logits_from_input_ids(ids)
+    pick = pick_token(logits, [true_ids[0], false_ids[0]])
+    if pick == true_ids[0]:
+        ids += true_ids
+        return True
+    ids += false_ids
+    return False
+
+
 def fill_parameters(
     model: Small_LLM_Model,
     function: FunctionDefinition,
@@ -134,11 +148,14 @@ def fill_parameters(
     seperator = "{"
     for name, spec in function.parameters.items():
         start = f'{seperator}"{name}": '
-        ids += model.encode(f'{seperator}"{name}": ').tolist()[0]
         if spec.type == "number":
+            ids += model.encode(start).tolist()[0]
             parameters[name] = generate_number(model, ids, number_tokens)
-        if spec.type == "string":
+        elif spec.type == "string":
             ids += model.encode(start + '"').tolist()[0]
             parameters[name] = generate_string(model, ids, string_tokens)
+        elif spec.type == "boolean":
+            ids += model.encode(start).tolist()[0]
+            parameters[name] = generate_boolean(model, ids)
         seperator = ", "
     return parameters
