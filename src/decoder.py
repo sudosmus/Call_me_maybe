@@ -120,7 +120,7 @@ def generate_string(
             return model.decode(written)
         written.append(pick)
     ids.append(quote)
-    return model.decode(written)
+    return model.decode(written).replace("\\\\", "\\")
 
 def fill_parameters(
     model: Small_LLM_Model,

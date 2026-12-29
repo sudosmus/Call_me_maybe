@@ -25,7 +25,7 @@ def load_string_tokens(model: Small_LLM_Model) -> dict[int, str]:
     for text, number in vocab.items():
         if text == '"':
             string_tokens[number] = text
-        elif '"' not in text and "\\" not in text and "Ċ" not in text:
+        elif '"' not in text and "Ċ" not in text:
             string_tokens[number] = text
     return string_tokens
          
