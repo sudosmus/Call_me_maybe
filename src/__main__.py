@@ -6,9 +6,10 @@ import sys
 from llm_sdk import Small_LLM_Model
 from src.decoder import choose_function, fill_parameters
 from src.vocab import load_number_tokens, load_string_tokens
-from src.prompt import build_prompt, build_parameters_prompt
+from src.prompt import build_parameters_prompt
 from src.models import FunctionCall
 from src.writer import write_results
+
 
 def parse_args() -> argparse.Namespace:
     """Read the command line argument."""
@@ -29,6 +30,7 @@ def parse_args() -> argparse.Namespace:
 
     return parser.parse_args()
 
+
 def main() -> None:
     """Run the program"""
     args = parse_args()
@@ -38,9 +40,13 @@ def main() -> None:
     except ValueError as error:
         print(f"Error: {error}", file=sys.stderr)
         sys.exit(1)
-    model = Small_LLM_Model()
-    number_tokens = load_number_tokens(model)
-    string_tokens = load_string_tokens(model)
+    try:
+        model = Small_LLM_Model()
+        number_tokens = load_number_tokens(model)
+        string_tokens = load_string_tokens(model)
+    except Exception as error:
+        print(f"Error: {error}", file=sys.stderr)
+        sys.exit(1)
     results = []
     for item in prompts:
         name = choose_function(model, functions, item.prompt)
@@ -56,7 +62,11 @@ def main() -> None:
                     print(f"Error: {item.prompt}: {error}", file=sys.stderr)
                     continue
                 results.append(
-                    FunctionCall(prompt=item.prompt, name=function.name, parameters=parameters)
+                    FunctionCall(
+                        prompt=item.prompt,
+                        name=function.name,
+                        parameters=parameters
+                    )
                 )
                 print(name, parameters, file=sys.stderr)
     try:
@@ -64,6 +74,7 @@ def main() -> None:
     except ValueError as error:
         print(f"Error: {error}", file=sys.stderr)
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

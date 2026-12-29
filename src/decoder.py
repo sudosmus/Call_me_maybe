@@ -16,6 +16,7 @@ def get_allowed(names: list[list[int]], written: list[int]) -> list[int]:
             allowed.append(name[len(written)])
     return allowed
 
+
 def pick_token(logits: list[float], allowed: list[int]) -> int:
     """Return the allowed token with the highest score."""
     masked = [float("-inf")] * len(logits)
@@ -24,7 +25,7 @@ def pick_token(logits: list[float], allowed: list[int]) -> int:
     return masked.index(max(masked))
 
 
-def can_be_number(text:str) -> bool:
+def can_be_number(text: str) -> bool:
     """Return True if the text is the beginning of a number."""
     if text.startswith("-"):
         text = text[1:]
@@ -67,6 +68,7 @@ def choose_function(
 
     return model.decode(written)
 
+
 def get_allowed_numbers(
     number_tokens: dict[int, str], written: str
 ) -> list[int]:
@@ -76,6 +78,7 @@ def get_allowed_numbers(
         if can_be_number(written + text):
             allowed.append(number)
     return allowed
+
 
 def generate_number(
     model: Small_LLM_Model, ids: list[int], number_tokens: dict[int, str]
@@ -136,6 +139,7 @@ def generate_string(
         written.append(pick)
     ids.append(quote)
     return model.decode(written).replace("\\\\", "\\")
+
 
 def generate_boolean(model: Small_LLM_Model, ids: list[int]) -> bool:
     """Let the model choose between true and false"""

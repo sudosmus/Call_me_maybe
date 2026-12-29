@@ -28,4 +28,3 @@ def load_string_tokens(model: Small_LLM_Model) -> dict[int, str]:
         elif '"' not in text and "Ċ" not in text:
             string_tokens[number] = text
     return string_tokens
-         

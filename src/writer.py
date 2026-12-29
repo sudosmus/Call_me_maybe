@@ -5,6 +5,7 @@ import os
 
 from src.models import FunctionCall
 
+
 def write_results(path: str, results: list[FunctionCall]) -> None:
     """Write the function calls to a JSON file"""
     data = []

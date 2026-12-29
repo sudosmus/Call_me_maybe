@@ -5,6 +5,7 @@ import json
 from pydantic import ValidationError
 from typing import Any
 
+
 def _read_json_list(path: str) -> list[Any]:
     """Read JSON file and return its content as a list"""
     try:
@@ -34,6 +35,7 @@ def load_functions(path: str) -> list[FunctionDefinition]:
     if functions == []:
         raise ValueError(f"No functions found in: {path}")
     return functions
+
 
 def load_prompts(path: str) -> list[PromptItem]:
     """Read the prompts from a JSON file."""
