@@ -48,9 +48,13 @@ def main() -> None:
             if function.name == name:
                 text = build_parameters_prompt(function, item.prompt)
                 ids = model.encode(text).tolist()[0]
-                parameters = fill_parameters(
-                    model, function, ids, number_tokens, string_tokens
-                )
+                try:
+                    parameters = fill_parameters(
+                        model, function, ids, number_tokens, string_tokens
+                    )
+                except ValueError as error:
+                    print(f"Error: {item.prompt}: {error}", file=sys.stderr)
+                    continue
                 results.append(
                     FunctionCall(prompt=item.prompt, name=function.name, parameters=parameters)
                 )

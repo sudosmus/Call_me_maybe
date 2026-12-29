@@ -174,5 +174,7 @@ def fill_parameters(
         elif spec.type == "integer":
             ids += model.encode(start).tolist()[0]
             parameters[name] = generate_integer(model, ids, number_tokens)
+        else:
+            raise ValueError(f"Unsupported parameter type: {spec.type}")
         seperator = ", "
     return parameters

@@ -31,7 +31,8 @@ def load_functions(path: str) -> list[FunctionDefinition]:
             functions.append(FunctionDefinition.model_validate(item))
         except ValidationError:
             raise ValueError(f"Data in the wrong format: {path}")
-
+    if functions == []:
+        raise ValueError(f"No functions found in: {path}")
     return functions
 
 def load_prompts(path: str) -> list[PromptItem]:
