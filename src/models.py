@@ -22,4 +22,9 @@ class FunctionDefinition(BaseModel):
     parameters: dict[str, TypeSpec]
     returns: TypeSpec
 
-
+class FunctionCall(BaseModel):
+    """The function call that answers a request"""
+    
+    prompt: str
+    name: str
+    parameters: dict[str, float | str]

@@ -107,7 +107,6 @@ def generate_string(
         if written[-10:] == [pick] * 10:
             del written[-9:]
             break
-        print(model.decode([pick]), end="", flush=True)
         ids.append(pick)
         if pick == quote:
             return model.decode(written)
