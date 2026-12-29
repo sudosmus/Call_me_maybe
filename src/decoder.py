@@ -113,12 +113,12 @@ def generate_string(
             pick = pick_token(logits, first)
         else:
             pick = pick_token(logits, allowed)
+        if string_tokens[pick].startswith('"'):
+            break
         if written[-10:] == [pick] * 10:
             del written[-9:]
             break
         ids.append(pick)
-        if pick == quote:
-            return model.decode(written)
         written.append(pick)
     ids.append(quote)
     return model.decode(written).replace("\\\\", "\\")

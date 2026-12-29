@@ -23,7 +23,7 @@ def load_string_tokens(model: Small_LLM_Model) -> dict[int, str]:
         vocab = json.load(file)
     string_tokens = {}
     for text, number in vocab.items():
-        if text == '"':
+        if text.startswith('"'):
             string_tokens[number] = text
         elif '"' not in text and "Ċ" not in text:
             string_tokens[number] = text

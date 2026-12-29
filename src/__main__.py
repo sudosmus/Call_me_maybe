@@ -54,6 +54,7 @@ def main() -> None:
                 results.append(
                     FunctionCall(prompt=item.prompt, name=function.name, parameters=parameters)
                 )
+                print(name, parameters, file=sys.stderr)
     try:
         write_results(args.output, results)
     except ValueError as error:
